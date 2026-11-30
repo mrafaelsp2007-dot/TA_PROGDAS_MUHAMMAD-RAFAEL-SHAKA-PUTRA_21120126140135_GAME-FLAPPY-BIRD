@@ -22,9 +22,8 @@ LEBAR_PIPA = 60
 JARAK_PIPA = 210    
 
 FOLDER_ASET = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
-UKURAN_BURUNG = (60, 60)   # lebar, tinggi gambar burung (hitbox tetap RADIUS)
+UKURAN_BURUNG = (60, 60) 
 
-# tingkat kesulitan: (tinggi celah, kecepatan pipa)
 KESULITAN = {
     "Mudah": (170, 2.5),
     "Sedang": (145, 3.0),
@@ -46,3 +45,23 @@ class Burung(ObjekGame):
     def __init__(self, y):
         self.__y = y                    
         self.__kecepatan = 0.0
+    def get_y(self):
+        return self.__y
+    
+    def set_y(self, y):
+        self.__y = y
+    
+    def get_kecepatan(self):
+        return self.__kecepatan
+    
+    def set_kecepatan(self, v):
+        self.__kecepatan = v
+    
+    def lompat(self):
+        self.__kecepatan = KEKUATAN_LOMPAT
+    
+    def gerak(self):                    
+        self.__kecepatan += GRAVITASI
+        self.__y += self.__kecepatan    
+
+
