@@ -63,5 +63,90 @@ class Burung(ObjekGame):
     def gerak(self):                    
         self.__kecepatan += GRAVITASI
         self.__y += self.__kecepatan    
+class Pipa(ObjekGame):
+    def __init__(self, x, celah_atas, tinggi_celah, kecepatan):
+        self.x = x
+        self.celah_atas = celah_atas
+        self.tinggi_celah = tinggi_celah
+        self.kecepatan = kecepatan
+        self.sudah_dilewati = False
+
+    def gerak(self):                    
+        self.x -= self.kecepatan
+
+    def sudah_keluar_layar(self):
+        return self.x + LEBAR_PIPA < 0
 
 
+class Game:
+    def __init__(self):
+        self.riwayat_skor = []          
+        self.skor_tertinggi = 0
+        self.tingkat = "Mudah"
+        self.reset()
+
+    def reset(self):
+        self.burung = Burung(TINGGI / 2 - 40)
+        self.antrean_pipa = deque()     # QUEUE pipa
+        self.skor = 0
+        self.mulai = False
+        self.game_over = False
+        self.tinggi_celah, self.kecepatan = KESULITAN[self.tingkat]
+        self._tambah_pipa(LEBAR + 60)
+
+    def set_tingkat(self, nama):
+        self.tingkat = nama
+
+    def _tambah_pipa(self, x):
+        batas_atas = 60
+        batas_bawah = Y_TANAH - self.tinggi_celah - 60
+        celah_atas = random.randint(batas_atas, batas_bawah)
+        pipa = Pipa(x, celah_atas, self.tinggi_celah, self.kecepatan)
+        self.antrean_pipa.append(pipa)  # enqueue
+
+    def lompat(self):
+        if self.game_over:
+            return
+        self.mulai = True
+        self.burung.lompat()
+    def cek_tabrakan(self):
+        y = self.burung.get_y()
+        if y - RADIUS <= 0 or y + RADIUS >= Y_TANAH:
+            return True
+        
+        for p in self.antrean_pipa:
+            sejajar = (X_BURUNG + RADIUS > p.x and
+                       X_BURUNG - RADIUS < p.x + LEBAR_PIPA)
+            if sejajar:
+                if y - RADIUS < p.celah_atas or \
+                   y + RADIUS > p.celah_atas + p.tinggi_celah:
+                    return True
+        return False
+
+    def update(self):
+        if not self.mulai or self.game_over:
+            return
+        self.burung.gerak()
+        for p in self.antrean_pipa:
+            p.gerak()
+            if not p.sudah_dilewati and p.x + LEBAR_PIPA < X_BURUNG - RADIUS:
+                p.sudah_dilewati = True
+                self.skor += 1
+
+        if self.antrean_pipa and self.antrean_pipa[0].sudah_keluar_layar():
+            self.antrean_pipa.popleft()
+
+     
+        if not self.antrean_pipa or \
+           self.antrean_pipa[-1].x <= LEBAR - JARAK_PIPA:
+            self._tambah_pipa(LEBAR)
+
+        if self.cek_tabrakan():
+            self.game_over = True
+            self.riwayat_skor.append(self.skor)       
+            if self.skor > self.skor_tertinggi:
+                self.skor_tertinggi = self.skor
+
+    def skor_terakhir(self, jumlah=5):
+        """Ambil beberapa skor teratas stack (paling baru dulu)."""
+        return list(reversed(self.riwayat_skor))[:jumlah]
