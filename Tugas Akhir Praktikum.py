@@ -150,3 +150,43 @@ class Game:
     def skor_terakhir(self, jumlah=5):
         """Ambil beberapa skor teratas stack (paling baru dulu)."""
         return list(reversed(self.riwayat_skor))[:jumlah]
+
+class AsetGame:
+    """Memuat gambar dari folder assets. Jika tidak ada, nilainya None
+    dan game memakai bentuk bawaan."""
+
+    def __init__(self):
+        self.burung = None
+        self.background = None
+        self.tanah = None
+        self.pipa_atas = None
+        self.pipa_bawah = None
+        if not ADA_PIL:
+            return
+        self.burung = self._muat("burung.png", UKURAN_BURUNG, jaga_rasio=True)
+        self.background = self._muat("background.png", (LEBAR, Y_TANAH))
+        self.tanah = self._muat("tanah.png", (LEBAR, TINGGI_TANAH))
+        pipa = self._buka("pipa.png")
+        if pipa is not None:
+            pipa = pipa.resize((LEBAR_PIPA, Y_TANAH))
+            self.pipa_bawah = ImageTk.PhotoImage(pipa)
+            self.pipa_atas = ImageTk.PhotoImage(ImageOps.flip(pipa))
+
+    def _buka(self, nama):
+        path = os.path.join(FOLDER_ASET, nama)
+        if not os.path.exists(path):
+            return None
+        try:
+            return Image.open(path).convert("RGBA")
+        except Exception:
+            return None
+
+    def _muat(self, nama, ukuran, jaga_rasio=False):
+        gambar = self._buka(nama)
+        if gambar is None:
+            return None
+        if jaga_rasio:
+            gambar = ImageOps.contain(gambar, ukuran)   
+        else:
+            gambar = gambar.resize(ukuran)             
+        return ImageTk.PhotoImage(gambar)
