@@ -20,3 +20,29 @@ GRAVITASI = 0.5
 KEKUATAN_LOMPAT = -8.0
 LEBAR_PIPA = 60
 JARAK_PIPA = 210    
+
+FOLDER_ASET = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
+UKURAN_BURUNG = (60, 60)   # lebar, tinggi gambar burung (hitbox tetap RADIUS)
+
+# tingkat kesulitan: (tinggi celah, kecepatan pipa)
+KESULITAN = {
+    "Mudah": (170, 2.5),
+    "Sedang": (145, 3.0),
+    "Sulit": (125, 3.8),
+}
+
+def batasi(nilai, kecil, besar):
+    """Fungsi bantu: batasi nilai agar berada di antara kecil dan besar."""
+    return max(kecil, min(besar, nilai))
+
+class ObjekGame(ABC):
+    """Abstract class: semua objek game wajib punya method gerak()."""
+
+    @abstractmethod
+    def gerak(self):
+        pass
+
+class Burung(ObjekGame):
+    def __init__(self, y):
+        self.__y = y                    
+        self.__kecepatan = 0.0
