@@ -573,13 +573,10 @@ class AplikasiFlappy:
     def _gambar_menu(self):
         """Layar pilih level, ditampilkan sebelum game dimulai."""
         self._teks(LEBAR / 2, 120, "FLAPPY BIRD", 5)
-        self._teks(LEBAR / 2, 196, "PILIH LEVEL", 3)
 
         for i, nama in enumerate(self.nama_level):
             x0, y0, x1, y1 = kotak_tombol_level(i)
             self._tombol_kuning(x0, y0, x1, y1, nama, 3, i == self.hover_level)
-
-        self._teks(LEBAR / 2, 450, "ATAU TEKAN 1 / 2 / 3", 2)
 
 
 if __name__ == "__main__":
